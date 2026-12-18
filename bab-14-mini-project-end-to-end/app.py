@@ -3,8 +3,16 @@ from pathlib import Path
 import joblib
 import pandas as pd
 import streamlit as st
+from sklearn.compose import ColumnTransformer
+from sklearn.impute import SimpleImputer
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import OneHotEncoder, StandardScaler
+from sklearn.svm import SVC
 
 BASE_DIR = Path(__file__).resolve().parent
+NUM_COLS = ["age", "trestbps", "chol", "thalach", "oldpeak"]
+CAT_COLS = ["sex", "cp", "fbs", "restecg", "exang", "slope", "ca", "thal"]
+FEATURE_COLS = NUM_COLS + CAT_COLS
 
 st.set_page_config(
     page_title="Prediksi Risiko Penyakit Jantung",
@@ -21,24 +29,51 @@ st.info(
 )
 
 
+def train_fallback_model():
+    csv_candidates = [BASE_DIR / "data" / "heart.csv", BASE_DIR / "heart.csv"]
+    csv_path = next((p for p in csv_candidates if p.exists()), None)
+    if csv_path is None:
+        raise FileNotFoundError("File `data/heart.csv` tidak ditemukan di repository.")
+
+    df = pd.read_csv(csv_path)
+    X = df[FEATURE_COLS].copy()
+    y = df["target"].copy()
+
+    preprocessor = ColumnTransformer([
+        ("num", Pipeline([
+            ("imputer", SimpleImputer(strategy="median")),
+            ("scaler", StandardScaler()),
+        ]), NUM_COLS),
+        ("cat", Pipeline([
+            ("imputer", SimpleImputer(strategy="most_frequent")),
+            ("onehot", OneHotEncoder(handle_unknown="ignore")),
+        ]), CAT_COLS),
+    ])
+    model = Pipeline([
+        ("prep", preprocessor),
+        ("clf", SVC(kernel="rbf", C=1.0, probability=True, random_state=42)),
+    ])
+    model.fit(X, y)
+
+    defaults = {c: round(float(X[c].median()), 2) for c in NUM_COLS}
+    for c in CAT_COLS:
+        defaults[c] = float(X[c].mode().iloc[0])
+    return model, FEATURE_COLS, defaults
+
+
 @st.cache_resource
 def load_artifacts():
-    model = joblib.load(BASE_DIR / "model_heart.pkl")
-    fitur = joblib.load(BASE_DIR / "fitur_heart.pkl")
-    with open(BASE_DIR / "fitur_default.json", "r", encoding="utf-8") as f:
-        defaults = json.load(f)
-    return model, fitur, defaults
+    try:
+        model = joblib.load(BASE_DIR / "model_heart.pkl")
+        fitur = joblib.load(BASE_DIR / "fitur_heart.pkl")
+        with open(BASE_DIR / "fitur_default.json", "r", encoding="utf-8") as f:
+            defaults = json.load(f)
+        return model, fitur, defaults
+    except Exception:
+        return train_fallback_model()
 
 
-try:
-    model, fitur_cols, defaults = load_artifacts()
-except FileNotFoundError:
-    st.error(
-        "File `model_heart.pkl`, `fitur_heart.pkl`, atau `fitur_default.json` belum ditemukan. "
-        "Pastikan ketiga file hasil run `praktikum-bab-14-mini-project-end-to-end.ipynb` berada "
-        "di folder yang sama dengan `app.py`."
-    )
-    st.stop()
+model, fitur_cols, defaults = load_artifacts()
 
 with st.form("form_prediksi"):
     st.subheader("Masukkan Data Klinis Pasien")
