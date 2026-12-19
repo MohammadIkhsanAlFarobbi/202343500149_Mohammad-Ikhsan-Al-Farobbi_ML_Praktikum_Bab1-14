@@ -29,9 +29,18 @@ Folder ini berisi dokumentasi dan kode praktikum **Bab 14: Mini Project End-to-E
 - Hyperparameter tuning dengan `GridSearchCV` dan evaluasi akhir pada data uji.
 - Penyusunan rekomendasi dan kesimpulan proyek.
 
-## Cara Menjalankan
-1. Unduh atau buka file `praktikum-bab-14-mini-project-end-to-end.ipynb` di Google Colab.
-2. Pilih menu **Runtime → Jalankan semua**.
-3. Periksa seluruh tabel metrik, grafik, dan kesimpulan yang muncul.
+## 🌐 Aplikasi Web Live (Streamlit)
+
+Aplikasi prediksi risiko penyakit jantung sudah dapat diakses langsung secara online tanpa perlu instalasi maupun login:
+
+👉 **[Buka Aplikasi Prediksi Risiko Penyakit Jantung](https://202343500149-mohammad-ikhsan-al-farobbimlpraktikumbab14-nnfhh.streamlit.app/)**
+
+### Cara Menggunakan Aplikasi
+1. Klik tautan di atas untuk membuka halaman aplikasi di browser. *(Jika muncul tombol **"Yes, get this app back up!"** karena aplikasi sedang tidur, klik tombol tersebut dan tunggu sekitar 30–60 detik).*
+2. Masukkan 13 data klinis pasien pada form yang tersedia (usia, jenis kelamin, tipe nyeri dada, tekanan darah, kolesterol, gula darah puasa, hasil EKG, detak jantung maksimum, dan lainnya).
+3. Klik tombol **Prediksi Risiko**.
+4. Aplikasi akan langsung menampilkan **status risiko** (*Rendah / Berisiko*) beserta **persentase probabilitasnya**.
+
+> **Catatan:** Aplikasi ini dibuat untuk keperluan **edukasi dan praktikum** menggunakan dataset Heart Disease UCI (Cleveland), sehingga hasil prediksi bukan merupakan diagnosis medis resmi.
 
 > **Catatan:** Jalankan seluruh sel di Google Colab lewat **Runtime → Jalankan semua**, lalu simpan ulang file `.ipynb` beserta outputnya (`File → Download → Download .ipynb`).
